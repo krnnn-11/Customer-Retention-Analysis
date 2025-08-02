@@ -1,0 +1,13 @@
+
+pandas
+numpy
+scikit-learn
+matplotlib
+seaborn
+tensorflow
+XGBoost
+imbalanced-learn
+tensorflow.keras
+flask
+flask-wtf
+

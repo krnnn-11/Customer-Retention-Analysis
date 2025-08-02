@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Card Churn Prediction - Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #1a1a1a;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Subtle gradient overlay */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 30% 20%, rgba(45, 45, 45, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 70% 80%, rgba(35, 35, 35, 0.3) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Top navigation bar */
+        .nav-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo::before {
+            content: '🏦';
+            font-size: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #888888;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #ffffff;
+        }
+
+        /* Main container */
+        .container {
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+            z-index: 1;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(45, 45, 45, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 8px 16px;
+            margin-bottom: 30px;
+            font-size: 0.9rem;
+            color: #cccccc;
+            backdrop-filter: blur(10px);
+        }
+
+        .badge::before {
+            content: '🤖';
+            font-size: 1rem;
+        }
+
+        /* Main heading */
+        h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 30px;
+            color: #ffffff;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        /* Features list */
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #cccccc;
+            font-weight: 500;
+        }
+
+        .feature::before {
+            content: '✓';
+            color: #00ff88;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* Action buttons */
+        .actions {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 60px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: #ffffff;
+            color: #1a1a1a;
+        }
+
+        .btn-primary:hover {
+            background: #f0f0f0;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary {
+            background: rgba(45, 45, 45, 0.8);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(55, 55, 55, 0.9);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        /* Credit cards display */
+        .cards-showcase {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            perspective: 1000px;
+            margin-top: 40px;
+        }
+
+        .card {
+            width: 200px;
+            height: 125px;
+            border-radius: 12px;
+            position: relative;
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-10px) rotateY(5deg);
+        }
+
+        .card-primary {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            box-shadow: 0 20px 40px rgba(37, 99, 235, 0.3);
+            transform: rotateY(-15deg) scale(0.9);
+        }
+
+        .card-featured {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            z-index: 2;
+            transform: scale(1.1);
+        }
+
+        .card-secondary {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            transform: rotateY(15deg) scale(0.9);
+        }
+
+        .card-content {
+            padding: 20px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .card-logo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .card-secondary .card-logo {
+            color: #1a1a1a;
+        }
+
+        .card-chip {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            width: 25px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+
+        .card-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            letter-spacing: 2px;
+        }
+
+        .card-secondary .card-number {
+            color: rgba(0, 0, 0, 0.6);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .nav-bar {
+                padding: 15px 20px;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .features {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .cards-showcase {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .card {
+                transform: none !important;
+                width: 250px;
+                height: 150px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .badge {
+                font-size: 0.8rem;
+                padding: 6px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav-bar">
+        <div class="logo">ChurnPredict</div>
+        <ul class="nav-links">
+            <li><a href="#">Analytics</a></li>
+            <li><a href="#">Models</a></li>
+            <li><a href="#">Reports</a></li>
+            <li><a href="#">About</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="badge">
+            Machine Learning Analytics
+        </div>
+        
+        <h1>Credit Card Churn Analysis</h1>
+        
+        <div class="features">
+            <div class="feature">94.2% Prediction Accuracy</div>
+            <div class="feature">Real-time Risk Assessment</div>
+        </div>
+        
+        <div class="actions">
+            <a href="{{ url_for('predict') }}" class="btn btn-primary">Start Analysis</a>
+            <a href="#" class="btn btn-secondary">Learn more</a>
+        </div>
+        
+        <!-- Credit Cards Showcase -->
+        <div class="cards-showcase">
+            <div class="card card-primary">
+                <div class="card-content">
+                    <div class="card-logo">VISA</div>
+                    <div class="card-chip"></div>
+                    <div class="card-number">•••• 1234</div>
+                </div>
+            </div>
+            
+            <div class="card card-featured">
+                <div class="card-content">
+                    <div class="card-logo">OBSIDIAN</div>
+                    <div class="card-chip"></div>
+                    <div class="card-number">•••• 5678</div>
+                </div>
+            </div>
+            
+            <div class="card card-secondary">
+                <div class="card-content">
+                    <div class="card-logo" style="color: #1a1a1a;">PLATINUM</div>
+                    <div class="card-chip" style="background: rgba(0,0,0,0.2);"></div>
+                    <div class="card-number" style="color: rgba(0,0,0,0.6);">•••• 9012</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

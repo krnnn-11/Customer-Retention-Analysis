@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Card Churn Analysis - Prediction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #1a1a1a;
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        /* Subtle gradient overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 30% 20%, rgba(45, 45, 45, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 70% 80%, rgba(35, 35, 35, 0.3) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Top navigation bar */
+        .nav-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            backdrop-filter: blur(20px);
+            background: rgba(26, 26, 26, 0.8);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo::before {
+            content: '🏦';
+            font-size: 1.5rem;
+        }
+
+        .form-box {
+            background: rgba(45, 45, 45, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 800px;
+            margin: 100px auto 40px;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #cccccc;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        select option {
+            background: #2d2d2d;
+            color: #ffffff;
+            padding: 10px;
+        }
+
+        /* Number inputs styling */
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        button, .btn {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+            color: #1a1a1a;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 30px;
+            width: 100%;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before, .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        button:hover::before, .btn:hover::before {
+            left: 100%;
+        }
+
+        button:hover, .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(255, 255, 255, 0.1);
+            background: linear-gradient(135deg, #f0f0f0 0%, #ffffff 100%);
+        }
+
+        button:active, .btn:active {
+            transform: translateY(0);
+            transition: transform 0.1s;
+        }
+
+        .result {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            text-align: center;
+            font-size: 1.2rem;
+            backdrop-filter: blur(10px);
+            animation: resultSlideIn 0.5s ease-out;
+        }
+
+        @keyframes resultSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result strong {
+            color: #10b981;
+            font-size: 1.3rem;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .home-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .home-link a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #cccccc;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            padding: 10px 20px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        .home-link a::before {
+            content: '←';
+            font-size: 1.2rem;
+        }
+
+        .home-link a:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Form field icons */
+        .form-group[data-field="CreditScore"] label::before { content: '📊 '; }
+        .form-group[data-field="Geography"] label::before { content: '🌍 '; }
+        .form-group[data-field="Gender"] label::before { content: '👤 '; }
+        .form-group[data-field="Age"] label::before { content: '🎂 '; }
+        .form-group[data-field="Tenure"] label::before { content: '⏱️ '; }
+        .form-group[data-field="Balance"] label::before { content: '💰 '; }
+        .form-group[data-field="NumOfProducts"] label::before { content: '📦 '; }
+        .form-group[data-field="HasCrCard"] label::before { content: '💳 '; }
+        .form-group[data-field="IsActiveMember"] label::before { content: '✅ '; }
+        .form-group[data-field="EstimatedSalary"] label::before { content: '💵 '; }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .nav-bar {
+                padding: 15px 20px;
+            }
+            
+            .form-box {
+                margin: 80px 10px 40px;
+                padding: 30px 20px;
+            }
+            
+            h2 {
+                font-size: 2rem;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            input, select {
+                padding: 12px 14px;
+            }
+            
+            button, .btn {
+                padding: 16px 32px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-box {
+                margin: 70px 5px 20px;
+                padding: 25px 15px;
+            }
+            
+            h2 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav-bar">
+        <div class="logo">ChurnPredict</div>
+    </nav>
+
+    <div class="form-box">
+        <form method="POST" action="/predict">
+            {{ form.hidden_tag() }}
+            <h2>Customer Risk Assessment</h2>
+            
+            <div class="form-grid">
+                <div class="form-group" data-field="CreditScore">
+                    {{ form.CreditScore.label }}
+                    {{ form.CreditScore() }}
+                </div>
+                
+                <div class="form-group" data-field="Geography">
+                    {{ form.Geography.label }}
+                    {{ form.Geography() }}
+                </div>
+                
+                <div class="form-group" data-field="Gender">
+                    {{ form.Gender.label }}
+                    {{ form.Gender() }}
+                </div>
+                
+                <div class="form-group" data-field="Age">
+                    {{ form.Age.label }}
+                    {{ form.Age() }}
+                </div>
+                
+                <div class="form-group" data-field="Tenure">
+                    {{ form.Tenure.label }}
+                    {{ form.Tenure() }}
+                </div>
+                
+                <div class="form-group" data-field="Balance">
+                    {{ form.Balance.label }}
+                    {{ form.Balance() }}
+                </div>
+                
+                <div class="form-group" data-field="NumOfProducts">
+                    {{ form.NumOfProducts.label }}
+                    {{ form.NumOfProducts() }}
+                </div>
+                
+                <div class="form-group" data-field="HasCrCard">
+                    {{ form.HasCrCard.label }}
+                    {{ form.HasCrCard() }}
+                </div>
+                
+                <div class="form-group" data-field="IsActiveMember">
+                    {{ form.IsActiveMember.label }}
+                    {{ form.IsActiveMember() }}
+                </div>
+                
+                <div class="form-group" data-field="EstimatedSalary">
+                    {{ form.EstimatedSalary.label }}
+                    {{ form.EstimatedSalary() }}
+                </div>
+            </div>
+            
+            {{ form.submit(class="btn") }}
+            
+            {% if output %}
+            <div class="result">
+                <strong>Prediction Results:</strong><br><br>
+                {{ output|safe }}
+            </div>
+            {% endif %}
+            
+            <div class="home-link">
+                <p><a href="{{ url_for('home') }}">Back to Home</a></p>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
